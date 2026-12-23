@@ -4,6 +4,7 @@ import type { Category } from '@/shared/categories'
 import type { Language } from '@/shared/i18n'
 
 export type RecipeIngredient = { name: string; quantity: number; unit: Unit; category: Category }
+export type ImportMode = 'recipe' | 'ingredients'
 export type RecipeSource = 'suggestion' | 'text' | 'image' | 'url'
 
 // What parse-recipe returns for any import source (url lands in a later
@@ -18,9 +19,10 @@ export async function parseRecipeFromText(
   householdId: string,
   lang: Language,
   text: string,
+  mode: ImportMode,
 ): Promise<ParsedRecipe> {
   const { data, error } = await supabase.functions.invoke('parse-recipe', {
-    body: { householdId, lang, input: { type: 'text', text } },
+    body: { householdId, lang, mode, input: { type: 'text', text } },
   })
   if (error) throw error
   return data
@@ -30,9 +32,14 @@ export async function parseRecipeFromText(
  * surface (fetch failed, or the site needs a login — see scrape.ts) rather
  * than a generic failure toast, so this reads the Edge Function's JSON body
  * off a non-2xx response instead of just rethrowing `error`. */
-export async function parseRecipeFromUrl(householdId: string, lang: Language, url: string): Promise<ParsedRecipe> {
+export async function parseRecipeFromUrl(
+  householdId: string,
+  lang: Language,
+  url: string,
+  mode: ImportMode,
+): Promise<ParsedRecipe> {
   const { data, error } = await supabase.functions.invoke('parse-recipe', {
-    body: { householdId, lang, input: { type: 'url', url } },
+    body: { householdId, lang, mode, input: { type: 'url', url } },
   })
   if (error) {
     const context = (error as { context?: Response }).context
@@ -48,9 +55,10 @@ export async function parseRecipeFromImage(
   householdId: string,
   lang: Language,
   imageBase64: string,
+  mode: ImportMode,
 ): Promise<ParsedRecipe> {
   const { data, error } = await supabase.functions.invoke('parse-recipe', {
-    body: { householdId, lang, input: { type: 'image', imageBase64, mimeType: 'image/jpeg' } },
+    body: { householdId, lang, mode, input: { type: 'image', imageBase64, mimeType: 'image/jpeg' } },
   })
   if (error) throw error
   return data

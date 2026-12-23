@@ -1,7 +1,7 @@
 import { SkeletonCard } from '@/shared/ui/SkeletonCard'
 import { useState } from 'react'
 import { useParseRecipeFromText } from './useParseRecipe'
-import type { ParsedRecipe, RecipeSource } from './api'
+import type { ParsedRecipe, RecipeSource, ImportMode } from './api'
 import { useLanguage } from '@/features/household/useLanguage'
 import { useToast } from '@/shared/alerts/ToastContext'
 import { Button } from '@/shared/ui/Button'
@@ -10,10 +10,12 @@ import { cancelButtonClass } from './importButtonClass'
 
 export function ImportTextTab({
   householdId,
+  mode,
   onClose,
   onParsed,
 }: {
   householdId: string
+  mode: ImportMode
   onClose: () => void
   onParsed: (recipe: ParsedRecipe & { isRecipe: true }, source: RecipeSource) => void
 }) {
@@ -26,13 +28,13 @@ export function ImportTextTab({
     const trimmed = text.trim()
     if (!trimmed) return
     parseRecipe.mutate(
-      { lang, text: trimmed },
+      { lang, text: trimmed, mode },
       {
         onSuccess: (result) => {
           if (result.isRecipe) {
             onParsed(result, 'text')
           } else {
-            notify(t('notARecipeError'), 'error')
+            notify(t(mode === 'ingredients' ? 'notAListError' : 'notARecipeError'), 'error')
           }
         },
         onError: () => notify(t('actionFailed'), 'error'),
@@ -46,7 +48,7 @@ export function ImportTextTab({
         autoFocus
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder={t('importRecipeTextPlaceholder')}
+        placeholder={t(mode === 'ingredients' ? 'importListTextPlaceholder' : 'importRecipeTextPlaceholder')}
         rows={8}
         className={`w-full resize-none px-3 py-2 text-sm ${fieldClass}`}
       />

@@ -1,7 +1,7 @@
 import { SkeletonCard } from '@/shared/ui/SkeletonCard'
 import { useState } from 'react'
 import { useParseRecipeFromUrl } from './useParseRecipe'
-import type { ParsedRecipe, RecipeSource } from './api'
+import type { ParsedRecipe, RecipeSource, ImportMode } from './api'
 import { useLanguage } from '@/features/household/useLanguage'
 import { useToast } from '@/shared/alerts/ToastContext'
 import { Button } from '@/shared/ui/Button'
@@ -10,10 +10,12 @@ import { cancelButtonClass } from './importButtonClass'
 
 export function ImportLinkTab({
   householdId,
+  mode,
   onClose,
   onParsed,
 }: {
   householdId: string
+  mode: ImportMode
   onClose: () => void
   onParsed: (recipe: ParsedRecipe & { isRecipe: true }, source: RecipeSource, sourceUrl?: string) => void
 }) {
@@ -26,13 +28,13 @@ export function ImportLinkTab({
     const trimmed = url.trim()
     if (!trimmed) return
     parseRecipe.mutate(
-      { lang, url: trimmed },
+      { lang, url: trimmed, mode },
       {
         onSuccess: (result) => {
           if (result.isRecipe) {
             onParsed(result, 'url', trimmed)
           } else {
-            notify(t('notARecipeError'), 'error')
+            notify(t(mode === 'ingredients' ? 'notAListError' : 'notARecipeError'), 'error')
           }
         },
         onError: (err) => notify(err instanceof Error ? err.message : t('actionFailed'), 'error'),

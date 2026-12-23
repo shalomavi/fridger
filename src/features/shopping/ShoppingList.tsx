@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useShoppingList } from './useShoppingList'
 import { AddItemInput } from './AddItemInput'
+import { ImportList } from './ImportList'
 import { ShoppingRow } from './ShoppingRow'
 import type { ShoppingItem } from './api'
 import { useHousehold } from '@/features/household/useHousehold'
@@ -86,6 +87,8 @@ export function ShoppingList({ householdId }: { householdId: string }) {
           (addToPantry ? addAndPurchase : addItem).mutate({ name, details, category, quantity, unit })
         }
       />
+
+      <ImportList householdId={householdId} />
 
       {!isLoading && items && items.length > 0 && (
         <SearchInput

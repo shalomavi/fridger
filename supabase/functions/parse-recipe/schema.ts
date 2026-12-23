@@ -25,6 +25,10 @@ export type Category = (typeof CATEGORIES)[number]
 export const UNITS = ['count', 'g', 'kg', 'ml', 'l'] as const
 export type Unit = (typeof UNITS)[number]
 
+// 'recipe' imports a whole recipe (Recipes tab); 'ingredients' only wants the
+// items to buy (Shopping tab), so it accepts a plain list with no steps.
+export type Mode = 'recipe' | 'ingredients'
+
 const RecipeIngredientSchema = z.object({
   name: z.string().min(1),
   quantity: z.number().positive(),
@@ -46,4 +50,11 @@ const ParsedRecipeSchema = z.object({
 })
 
 export const ParseResultSchema = z.union([ParsedRecipeSchema, NotARecipeSchema])
+const ParsedListSchema = ParsedRecipeSchema.extend({
+  name: z.string(),
+  ingredients: z.array(RecipeIngredientSchema).min(1),
+  steps: z.array(z.string()),
+})
+export const ListResultSchema = z.union([ParsedListSchema, NotARecipeSchema])
+
 export type ParseResult = z.infer<typeof ParseResultSchema>

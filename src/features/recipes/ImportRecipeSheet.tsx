@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ImportTextTab } from './ImportTextTab'
 import { ImportPictureTab } from './ImportPictureTab'
 import { ImportLinkTab } from './ImportLinkTab'
-import type { ParsedRecipe, RecipeSource } from './api'
+import type { ParsedRecipe, RecipeSource, ImportMode } from './api'
 import { useLanguage } from '@/features/household/useLanguage'
 
 type Tab = 'text' | 'picture' | 'url'
@@ -15,14 +15,16 @@ const TAB_LABEL_KEY = {
 
 /**
  * Recipe import — a centered overlay, same shell as ConfirmDialog, with
- * tabs for each import source.
+ * tabs for each import source. Shared by the Recipes and Shopping screens.
  */
 export function ImportRecipeSheet({
   householdId,
+  mode = 'recipe',
   onClose,
   onParsed,
 }: {
   householdId: string
+  mode?: ImportMode
   onClose: () => void
   onParsed: (recipe: ParsedRecipe & { isRecipe: true }, source: RecipeSource, sourceUrl?: string) => void
 }) {
@@ -38,7 +40,7 @@ export function ImportRecipeSheet({
           lang === 'he' ? 'font-ui-he' : 'font-ui-en'
         }`}
       >
-        <p className="text-base font-medium text-text">{t('importRecipe')}</p>
+        <p className="text-base font-medium text-text">{t(mode === 'ingredients' ? 'importList' : 'importRecipe')}</p>
         <div className="flex gap-1 rounded-md bg-surface-muted/50 p-1">
           {(['text', 'picture', 'url'] as const).map((tabId) => (
             <button
@@ -53,9 +55,9 @@ export function ImportRecipeSheet({
           ))}
         </div>
 
-        {tab === 'text' && <ImportTextTab householdId={householdId} onClose={onClose} onParsed={onParsed} />}
-        {tab === 'picture' && <ImportPictureTab householdId={householdId} onClose={onClose} onParsed={onParsed} />}
-        {tab === 'url' && <ImportLinkTab householdId={householdId} onClose={onClose} onParsed={onParsed} />}
+        {tab === 'text' && <ImportTextTab householdId={householdId} mode={mode} onClose={onClose} onParsed={onParsed} />}
+        {tab === 'picture' && <ImportPictureTab householdId={householdId} mode={mode} onClose={onClose} onParsed={onParsed} />}
+        {tab === 'url' && <ImportLinkTab householdId={householdId} mode={mode} onClose={onClose} onParsed={onParsed} />}
       </div>
     </div>
   )

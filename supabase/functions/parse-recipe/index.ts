@@ -4,7 +4,7 @@
 import '@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from '@supabase/supabase-js'
 import { callGemini, type GeminiInput } from './gemini.ts'
-import { ParseResultSchema } from './schema.ts'
+import { ListResultSchema, ParseResultSchema } from './schema.ts'
 import { parseRequestBody, type RequestBody } from './request.ts'
 import { scrapeRecipePage } from './scrape.ts'
 
@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
   } catch {
     return json({ error: 'Expected JSON body with householdId and input (text or image)' }, 400)
   }
-  const { householdId, lang, input } = body
+  const { householdId, lang, mode, input } = body
 
   // Real auth check from the caller's own JWT, same pattern as suggest-meals.
   const authHeader = req.headers.get('Authorization')
@@ -98,7 +98,7 @@ Deno.serve(async (req) => {
 
   let raw: unknown
   try {
-    raw = await callGemini(GEMINI_API_KEY, geminiInput, lang)
+    raw = await callGemini(GEMINI_API_KEY, geminiInput, lang, mode)
   } catch (err) {
     console.error('Gemini call failed:', err)
     // Counts toward the daily limit even though it failed — it still cost a
@@ -108,7 +108,7 @@ Deno.serve(async (req) => {
   }
   await admin.from('recipe_parses').insert({ household_id: householdId })
 
-  const parsed = ParseResultSchema.safeParse(raw)
+  const parsed = (mode === 'ingredients' ? ListResultSchema : ParseResultSchema).safeParse(raw)
   if (!parsed.success) {
     console.error('Gemini response failed schema validation:', parsed.error)
     return json({ error: "Couldn't read that as a recipe right now. Try again in a moment." }, 502)

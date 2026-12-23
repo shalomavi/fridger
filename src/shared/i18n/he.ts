@@ -140,4 +140,7 @@ export const he: Record<keyof typeof en, string> = {
   importRecipeSaveOnly: 'שמירה למתכונים',
   importRecipeShoppingOnly: 'הוספה לרשימת קניות',
   importRecipeBoth: 'לשניהם',
+  importList: 'ייבוא רשימה',
+  importListTextPlaceholder: 'הדביקו כאן רשימה או מתכון…',
+  notAListError: 'לא נמצאו שם פריטים.',
 }

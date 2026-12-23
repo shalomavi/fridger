@@ -2,7 +2,7 @@ import { SkeletonCard } from '@/shared/ui/SkeletonCard'
 import { useRef, useState } from 'react'
 import { resizeImage } from './resizeImage'
 import { useParseRecipeFromImage } from './useParseRecipe'
-import type { ParsedRecipe, RecipeSource } from './api'
+import type { ParsedRecipe, RecipeSource, ImportMode } from './api'
 import { useLanguage } from '@/features/household/useLanguage'
 import { useToast } from '@/shared/alerts/ToastContext'
 import { Button } from '@/shared/ui/Button'
@@ -11,10 +11,12 @@ import { cancelButtonClass } from './importButtonClass'
 
 export function ImportPictureTab({
   householdId,
+  mode,
   onClose,
   onParsed,
 }: {
   householdId: string
+  mode: ImportMode
   onClose: () => void
   onParsed: (recipe: ParsedRecipe & { isRecipe: true }, source: RecipeSource) => void
 }) {
@@ -45,13 +47,13 @@ export function ImportPictureTab({
   function onSubmit() {
     if (!imageBase64) return
     parseRecipe.mutate(
-      { lang, imageBase64 },
+      { lang, imageBase64, mode },
       {
         onSuccess: (result) => {
           if (result.isRecipe) {
             onParsed(result, 'image')
           } else {
-            notify(t('notARecipeError'), 'error')
+            notify(t(mode === 'ingredients' ? 'notAListError' : 'notARecipeError'), 'error')
           }
         },
         onError: () => notify(t('actionFailed'), 'error'),

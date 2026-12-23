@@ -16,7 +16,8 @@ connection. Supabase for Postgres + Auth + RLS. Three Supabase Edge Functions
 are the only server-side code in this project: `supabase/functions/suggest-meals`
 (holds the Gemini key, does the meal-suggestion LLM call),
 `supabase/functions/parse-recipe` (holds the Gemini key, turns pasted text/a
-picture/a website link into a structured recipe for the Recipes tab), and
+picture/a website link into a structured recipe for the Recipes tab, or into
+just a list of items for the Shopping tab), and
 `supabase/functions/mcp` (MCP protocol server exposing shopping list/pantry
 tools to connected LLM apps like Claude, plus household MCP-token issuance).
 No FastAPI, no separate backend framework, no fourth function without

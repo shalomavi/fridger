@@ -136,4 +136,7 @@ export const en = {
   importRecipeSaveOnly: 'Save to recipes',
   importRecipeShoppingOnly: 'Add to shopping list',
   importRecipeBoth: 'Both',
+  importList: 'Import a list',
+  importListTextPlaceholder: 'Paste a list or recipe here…',
+  notAListError: "Couldn't find any items there.",
 } as const

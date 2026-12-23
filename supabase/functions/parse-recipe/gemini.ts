@@ -1,5 +1,5 @@
-import { SYSTEM_INSTRUCTION, buildTextPrompt, buildImagePrompt, buildUrlPrompt } from './prompt.ts'
-import type { Language } from './schema.ts'
+import { systemInstruction, buildTextPrompt, buildImagePrompt, buildUrlPrompt } from './prompt.ts'
+import type { Language, Mode } from './schema.ts'
 
 const MODEL = 'gemini-2.5-flash'
 
@@ -62,21 +62,21 @@ export type GeminiInput =
  * the model to valid JSON instead of parsing prose. Throws on any network/
  * API failure or non-2xx; the caller (index.ts) decides what to do with
  * that (there's no fallback engine here, unlike suggest-meals). */
-export async function callGemini(apiKey: string, input: GeminiInput, lang: Language): Promise<unknown> {
+export async function callGemini(apiKey: string, input: GeminiInput, lang: Language, mode: Mode): Promise<unknown> {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`
 
   const parts =
     input.type === 'image'
-      ? [{ text: buildImagePrompt(lang) }, { inlineData: { mimeType: input.mimeType, data: input.imageBase64 } }]
+      ? [{ text: buildImagePrompt(lang, mode) }, { inlineData: { mimeType: input.mimeType, data: input.imageBase64 } }]
       : input.type === 'scraped-url'
-        ? [{ text: buildUrlPrompt(input.scrapedText, lang) }]
-        : [{ text: buildTextPrompt(input.text, lang) }]
+        ? [{ text: buildUrlPrompt(input.scrapedText, lang, mode) }]
+        : [{ text: buildTextPrompt(input.text, lang, mode) }]
 
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+      systemInstruction: { parts: [{ text: systemInstruction(mode) }] },
       contents: [{ parts }],
       generationConfig: {
         responseMimeType: 'application/json',
